@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Mie Kuah Keluarga",
+    "per100g": { "calories": 154, "carbs": 17.1, "protein": 2.9, "fat": 5.1 }
+  },
+  {
+    "name": "Nasi Putih",
+    "per100g": { "calories": 130, "carbs": 28.2, "protein": 2.7, "fat": 0.3 }
+  },
+  {
+    "name": "Ayam Goreng",
+    "per100g": { "calories": 246, "carbs": 4.2, "protein": 24.5, "fat": 14.1 }
+  },
+  {
+    "name": "Telur Rebus",
+    "per100g": { "calories": 155, "carbs": 1.1, "protein": 12.6, "fat": 10.6 }
+  }
+]
