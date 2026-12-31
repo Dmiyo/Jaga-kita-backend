@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "intervalHours": 2,
+  "startTime": "07:00",
+  "endTime": "21:00",
+  "slots": ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"],
+  "soundEnabled": true
+}
