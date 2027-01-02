@@ -4,23 +4,18 @@ import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
 import scanRoutes from './routes/scan.routes.js';
 import menuRoutes from './routes/menu.routes.js';
+import waterRoutes from './routes/water.routes.js';
 
 const fastify = Fastify({ logger: true });
 
-await fastify.register(cors, {
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-});
+await fastify.register(cors, { origin: true });
+await fastify.register(multipart);
 
-await fastify.register(multipart, {
-  limits: { fileSize: 5 * 1024 * 1024 },
-});
-
-fastify.get('/api/health', async () => {
-  return { status: 'ok', message: 'Backend Fastify Jaga Kita aktif' };
-});
+fastify.get('/api/health', async () => ({ status: 'ok', message: 'Backend Fastify Jaga Kita aktif' }));
 
 await fastify.register(scanRoutes);
 await fastify.register(menuRoutes);
+await fastify.register(waterRoutes);
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -30,4 +25,5 @@ try {
   fastify.log.error(err);
   process.exit(1);
 }
+
 

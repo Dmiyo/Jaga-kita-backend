@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1798685206545",
+    "createdAt": "2026-12-31T02:46:46.545Z",
+    "foodName": "Gado-gado",
+    "grams": 350,
+    "calories": 420,
+    "nutrition": {
+      "carbs": 35,
+      "protein": 18,
+      "fat": 24
+    },
+    "evaluation": {
+      "isSuitable": true,
+      "title": "Pilihan Seimbang",
+      "description": "Gado-gado kaya akan sayuran segar, protein dari telur dan tahu, serta lemak sehat dari saus kacang."
+    },
+    "suggestion": {
+      "emoji": "🥒",
+      "title": "Tambahkan Serat Ekstra",
+      "description": "Bagus jika ditambah lebih banyak sayuran hijau agar vitamin dan serat makin optimal."
+    }
+  }
+]

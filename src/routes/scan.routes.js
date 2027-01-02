@@ -4,13 +4,43 @@ import { GoogleGenAI } from '@google/genai';
 import { calculateNutrition } from '../services/nutrition.service.js';
 
 const foodsPath = path.resolve('src/data/foods.json');
-const history = [];
+const historyPath = path.resolve('src/data/history.json');
+const growthPath = path.resolve('src/data/growth.json');
+
+const DEFAULT_GROWTH = {
+  anak: [
+    { tanggal: '2026-08-14', beratKg: 24, tinggiCm: 110 },
+    { tanggal: '2026-09-14', beratKg: 25.2, tinggiCm: 113 },
+    { tanggal: '2026-10-14', beratKg: 27, tinggiCm: 115.5 },
+    { tanggal: '2026-11-14', beratKg: 28.8, tinggiCm: 118 },
+    { tanggal: '2026-12-14', beratKg: 30, tinggiCm: 120 },
+  ],
+  'ibu-hamil': [
+    { tanggal: '2026-08-14', beratKg: 53, tinggiCm: 158 },
+    { tanggal: '2026-09-14', beratKg: 54.5, tinggiCm: 158 },
+    { tanggal: '2026-10-14', beratKg: 56, tinggiCm: 158 },
+    { tanggal: '2026-11-14', beratKg: 57, tinggiCm: 158 },
+    { tanggal: '2026-12-14', beratKg: 58, tinggiCm: 158 },
+  ],
+};
+
+async function readJsonFile(filePath, fallback) {
+  try {
+    const raw = await fs.readFile(filePath, 'utf-8');
+    const cleaned = raw.replace(/^\uFEFF/, '').trim();
+    return cleaned ? JSON.parse(cleaned) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function writeJsonFile(filePath, data) {
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf-8');
+}
 
 async function loadFoods() {
-  const raw = await fs.readFile(foodsPath, 'utf-8');
-  const cleaned = raw.replace(/^\uFEFF/, '').trim();
-  if (!cleaned) return [];
-  const parsed = JSON.parse(cleaned);
+  const parsed = await readJsonFile(foodsPath, []);
   if (Array.isArray(parsed)) return parsed;
   if (Array.isArray(parsed?.items)) return parsed.items;
   return [];
@@ -85,6 +115,10 @@ Balas HANYA dengan JSON valid tanpa markdown backtick dengan struktur:
   return normalizeScanResult(JSON.parse(text));
 }
 
+function normalizeKategori(value) {
+  return value === 'ibu-hamil' ? 'ibu-hamil' : 'anak';
+}
+
 export default async function scanRoutes(fastify) {
   fastify.post('/api/scan', async (request, reply) => {
     let foods = [];
@@ -144,16 +178,53 @@ export default async function scanRoutes(fastify) {
   });
 
   fastify.post('/api/history', async (request, reply) => {
+    const items = await readJsonFile(historyPath, []);
     const entry = {
       id: Date.now().toString(),
       createdAt: new Date().toISOString(),
       ...request.body,
     };
-    history.unshift(entry);
+    items.unshift(entry);
+    await writeJsonFile(historyPath, items);
     return reply.code(201).send({ status: 'saved', data: entry });
   });
 
   fastify.get('/api/history', async () => {
-    return { items: history };
+    const items = await readJsonFile(historyPath, []);
+    return { items };
+  });
+
+  fastify.get('/api/growth', async (request) => {
+    const kategori = normalizeKategori(request.query?.kategori);
+    const store = await readJsonFile(growthPath, DEFAULT_GROWTH);
+    return {
+      kategori,
+      items: Array.isArray(store?.[kategori]) ? store[kategori] : DEFAULT_GROWTH[kategori],
+    };
+  });
+
+  fastify.post('/api/growth', async (request, reply) => {
+    const { kategori, tanggal, beratKg, tinggiCm } = request.body || {};
+    const key = normalizeKategori(kategori);
+    const berat = Number(beratKg);
+    const tinggi = Number(tinggiCm);
+
+    if (!Number.isFinite(berat) || berat <= 0 || !Number.isFinite(tinggi) || tinggi <= 0) {
+      return reply.code(400).send({
+        message: 'beratKg dan tinggiCm wajib diisi dengan angka lebih dari 0',
+      });
+    }
+
+    const store = await readJsonFile(growthPath, DEFAULT_GROWTH);
+    const entry = {
+      tanggal: tanggal || new Date().toISOString().slice(0, 10),
+      beratKg: berat,
+      tinggiCm: tinggi,
+    };
+
+    const current = Array.isArray(store?.[key]) ? store[key] : DEFAULT_GROWTH[key];
+    store[key] = [...current, entry];
+    await writeJsonFile(growthPath, store);
+    return reply.code(201).send({ status: 'saved', data: entry });
   });
 }
