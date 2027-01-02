@@ -3,6 +3,7 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
 import scanRoutes from './routes/scan.routes.js';
+import menuRoutes from './routes/menu.routes.js';
 
 const fastify = Fastify({ logger: true });
 
@@ -19,6 +20,7 @@ fastify.get('/api/health', async () => {
 });
 
 await fastify.register(scanRoutes);
+await fastify.register(menuRoutes);
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -28,3 +30,4 @@ try {
   fastify.log.error(err);
   process.exit(1);
 }
+
